@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>{{title}}</title>
+{{head}}
+{{search}}<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.png">
+<style>
+@font-face{font-family:Cormorant;src:url(cormorant.woff2) format('woff2');font-display:swap}
+@font-face{font-family:"Shop Songti";src:url(songti.woff2) format('woff2');font-display:swap;unicode-range:U+2E80-9FFF,U+FF00-FFEF}
+@font-face{font-family:Marcellus;src:url(marcellus.woff2) format('woff2');font-display:swap}
+:root{color-scheme:light;--ink:#16302c;--wall:#c4c3b4;--koi:#c42a1e;--paper:#f8f7f2;--below:#2f463b;--on:#f3efe4;--line:#16302c29;--ease:cubic-bezier(.22,1,.36,1)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--wall);color:var(--ink);font:400 17px/1.55 Marcellus,"Shop Songti",Optima,Candara,"Palatino Linotype",serif;font-synthesis:none;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--koi);outline-offset:3px;border-radius:8px}
+img{display:block;max-width:100%}
+h1,h2,p,ul{margin:0;padding:0}
+h1,h2{font:500 34px/1.02 Cormorant,"Cormorant Garamond",Garamond,"Palatino Linotype",serif;letter-spacing:-.012em;text-wrap:balance}
+.solid{background:var(--koi);color:#fff;border-radius:8px;padding:12px 24px;min-height:48px;transition:background-color .15s var(--ease)}
+.fig{font:500 1.2em/1 Cormorant,Garamond,serif;font-feature-settings:'lnum','tnum'}
+.solid:hover{background:#a92116}.solid:disabled{background:#8b9590;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:20;height:0;color:var(--ink)}
+body.grid .bar{background:var(--wall)}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:12px max(3vw,16px)}
+.mark{display:block;width:74px;transition:width .25s}.mark img{width:100%}
+.scrolled .mark{width:50px}
+.bar{transition:background-color .2s var(--ease)}.scrolled .bar{background:var(--wall);box-shadow:0 1px 0 var(--line)}
+.rooms{position:relative;display:flex;gap:8px}
+.rooms button{min-height:48px;padding:0 16px 8px;white-space:nowrap}
+@media(hover:hover){.rooms button:hover{opacity:.65}}
+.rooms button{position:relative}
+.rooms img{position:absolute;left:calc(50% - 26px);top:32px;width:52px;height:auto;pointer-events:none;visibility:hidden}
+.rooms [aria-pressed=true] img{visibility:visible;animation:swim .45s var(--ease)}
+@keyframes swim{from{opacity:0;transform:translateX(-14px)}}
+#open-basket{justify-self:end;min-height:44px;padding:0 4px;font-weight:700;white-space:nowrap}
+@media(max-width:640px){.bar{grid-template-columns:1fr auto;gap:8px 12px;padding-top:10px}.mark{width:54px}.scrolled .mark{width:44px}.rooms{grid-row:2;grid-column:1/-1;justify-self:center}.rooms{gap:0}.rooms button{padding:0 clamp(8px,3.2vw,16px) 8px;font-size:16px}}
+</style>
+<header><div class="bar">
+  <a class="mark" href="#shelf" aria-label="柏 ceramics, back to mugs and cups"><img src="logo.webp" alt=""></a>
+  <div class="rooms" role="group" aria-label="Choose a view"><button id="to-shelf" aria-pressed="true">Mugs &amp; cups<img src="img/koi-dip.webp" alt=""></button><button id="to-table" aria-pressed="false">Plates &amp; bowls<img src="img/koi-arch.webp" alt=""></button><button id="to-all" aria-pressed="false">View all<img src="img/koi-wave.webp" alt=""></button></div>
+  <button id="open-basket">Basket <span id="count"></span></button>
+</div></header>
+
+<style>
+.room{position:relative;isolation:isolate}
+.room picture>img{width:100%;height:auto}
+.shade{position:absolute;inset:0;z-index:1;background:#0b1a17;opacity:0;pointer-events:none;transition:opacity .25s}
+
+.pc{position:absolute;z-index:1;padding:0;border-radius:10px}
+.pc img{width:100%;height:100%;opacity:0;transition:transform .3s var(--ease),opacity .15s var(--ease)}
+.pc.on{z-index:3}
+.pc.on img{opacity:1;transform:translateY(-3%) scale(1.07);filter:brightness(1.08) drop-shadow(0 12px 12px #0008)}
+.pc.gone.on img{transform:none;filter:grayscale(1) brightness(.82) contrast(.8)}
+.pc:focus-visible{outline-offset:8px}
+.steam{position:absolute;z-index:2;width:12%;height:auto;transform:translate(-50%,4%);pointer-events:none;transition:opacity .25s}.room.lit .steam{opacity:.35}#table .steam{width:9%;filter:drop-shadow(5px 3px 5px #3a2a1a66)}
+@media(max-width:640px){#shelf .steam{width:27%}#table .steam{width:18%}}
+.room.lit .shade{opacity:.46}
+.tag{position:absolute;z-index:4;pointer-events:none;background:var(--paper);color:var(--ink);padding:8px 16px;border-radius:8px;white-space:nowrap;line-height:1.35;box-shadow:0 4px 16px #0003;transform:translateX(-50%)}
+.tag b{display:block;font-weight:700}
+.sold{color:var(--koi)}
+.say{position:absolute;z-index:2;left:15.5%;top:clamp(96px,8.2vw,170px);width:50%}
+.say h1{font-size:clamp(36px,4.3vw,84px);line-height:1}
+.case{position:relative;margin-top:calc(-1*max(0px,min(7vw,13.3vw - 114px)))}#shelf{display:flow-root;overflow:clip}
+.say p{text-wrap:pretty;margin-top:clamp(8px,1vw,16px);font-size:clamp(14px,1.15vw,28px);line-height:1.5;max-width:62ch}.say [lang=zh-Hant]{max-width:38em}
+[lang=zh-Hant]{line-break:strict;font-family:"Shop Songti","Songti TC","Noto Serif TC","Noto Serif CJK TC",PMingLiU,serif;line-height:1.75}
+#table .top{padding:104px max(3vw,16px) 24px;display:flex;flex-wrap:wrap;gap:8px 32px;align-items:baseline}
+#table .top{display:block}.hello{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px clamp(24px,4vw,64px);max-width:1200px;margin-top:12px;font-size:clamp(15px,1.15vw,20px);line-height:1.5}.hello p{text-wrap:pretty}
+@media(max-width:760px){.hello{grid-template-columns:minmax(0,1fr);font-size:16px}}
+#table h1{font-size:clamp(36px,3.8vw,56px)}
+@media(max-width:1100px){#shelf .say{position:relative;left:0;top:0;width:auto;padding:104px 38% 24px max(5vw,20px)}.case{margin-top:calc(16px - 31.8vw)}.case picture{display:block;-webkit-mask:linear-gradient(#0000,#000 96px);mask:linear-gradient(#0000,#000 96px)}.say p{font-size:16px}}
+@media(max-width:640px){
+ #shelf .say{padding:140px 20px 24px}.case{margin-top:-30vw}
+ #table .top{padding:140px 20px 24px}#table .top p{font-size:16px}
+ .tag{display:none}
+}
+</style>
+<main>
+<section id="shelf" class="room">
+  <div class="say"><h1>Take a mug off the shelf</h1><p>Every piece is unique and handmade in London. I’ve had the pleasure of pursuing ceramics for a couple of years and feel it is time to start letting some of my growing collection go. Take a look around and pick what you like!</p>
+  <p lang="zh-Hant">每一件作品都獨一無二，在倫敦手工製作。這幾年很享受做陶的時光，作品也越積越多，覺得是時候讓其中一些找到新主人了。歡迎隨意逛逛，挑選你喜歡的！</p></div>
+  <div class="case">
+  <picture><source media="(max-width:640px)" srcset="img/shelf-tall.webp"><img src="img/shelf.webp" alt="My mugs, cups, a jug and a vase on a wooden wall shelf in morning light"></picture>
+  <div class="shade"></div>
+  </div>
+</section>
+<section id="table" class="room" hidden>
+  <div class="top"><h1>Take a look around and pick up a bowl!</h1><div class="hello"><p>Every piece is unique and handmade in London. I’ve had the pleasure of pursuing ceramics for a couple of years and feel it is time to start letting some of my growing collection go. Take a look around and pick what you like!</p>
+  <p lang="zh-Hant">每一件作品都獨一無二，在倫敦手工製作。這幾年很享受做陶的時光，作品也越積越多，覺得是時候讓其中一些找到新主人了。歡迎隨意逛逛，挑選你喜歡的！</p></div></div>
+  <div class="spread" style="position:relative">
+  <picture><source media="(max-width:640px)" srcset="img/table-tall.webp"><img src="img/table.webp" alt="Sunlit lunch table from above, with food served on handmade bowls and plates"></picture>
+  <div class="shade"></div></div>
+</section>
+<style>
+#all{max-width:1360px;margin:auto;padding:112px max(3vw,16px) clamp(48px,7vw,96px)}
+#all h1{font-size:clamp(36px,4.6vw,64px)}
+.shop{display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(24px,4vw,64px);margin-top:28px;align-items:start}
+#filters{position:sticky;top:104px;max-height:calc(100dvh - 120px);overflow:auto;padding:4px}
+fieldset{border:0;margin:0 0 24px;padding:0}legend{padding:0;font:500 23px/1.2 Cormorant,Garamond,serif;margin-bottom:4px}
+#filters label{display:flex;align-items:center;gap:10px;min-height:34px;cursor:pointer}
+#filters label:hover{color:var(--koi)}
+#filters i{margin-left:auto;font:500 18px/1 Cormorant,Garamond,serif;font-feature-settings:'lnum','tnum';opacity:.8}
+#filters .none{opacity:.45}
+input[type=checkbox]{appearance:none;flex:none;margin:0;width:20px;height:20px;border:1px solid var(--ink);border-radius:4px;cursor:pointer}
+input[type=checkbox]:checked{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.8' fill='none' stroke='%23f8f7f2' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px}
+.tools{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-bottom:18px}
+.tools label{margin-left:auto}
+select{font:inherit;color:inherit;min-height:44px;padding:0 12px;border:1px solid var(--ink);border-radius:8px;background:none}
+#open-filters{display:none}
+#clear,.plain{text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0}
+#cards{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:32px 24px;grid-auto-flow:dense}
+#cards button{display:flex;flex-direction:column;width:100%;height:100%;padding:0;text-align:left}
+#cards .big{grid-column:span 2;grid-row:span 2}#cards .big .pic{flex:1;aspect-ratio:auto}#cards .big .pic img{position:absolute;inset:0;object-fit:contain}
+@media(hover:hover){#cards .pic{transition:transform .3s var(--ease)}#cards button:hover .pic{transform:translateY(-4px)}}
+.pic{display:block;position:relative;aspect-ratio:1}
+.pic img{width:100%;height:100%;object-fit:cover}
+.pic span{position:absolute;inset:0;background:url(img/thumbs.webp) 0 0/900% 900%;transition:opacity .2s}
+.pic .under{opacity:0}
+@media(hover:hover){#cards button:hover .under{opacity:1}#cards button:hover .over{opacity:0}}
+.pic em{position:absolute;left:12px;top:10px;font-style:normal;font-size:15px;background:var(--koi);color:#fff;border-radius:4px;padding:4px 8px;line-height:1}
+.cap{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:8px;width:100%}
+.sub{display:block;font-size:15px;opacity:.8}
+#empty{padding:40px 0}
+@media(max-width:760px){
+ #all{padding-top:140px}.shop{grid-template-columns:minmax(0,1fr);gap:14px}
+ #open-filters{display:block;border:1px solid var(--ink);border-radius:8px;min-height:44px;padding:0 16px}
+ #all .shop>div{display:contents}.tools{order:1;margin:0;gap:8px 12px}#filters{order:2}#cards,#empty{order:3}
+ #filters{position:static;max-height:none;display:none;background:var(--paper);border-radius:12px;padding:16px}
+ #filters.open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}#cards .big .pic{aspect-ratio:1}#cards .big{grid-row:auto}
+}
+@media(max-width:480px){.tools label span{display:none}select{max-width:142px;padding:0 6px}}
+</style>
+<section id="all" hidden>
+  <h1>Everything I have for sale</h1><div class="hello"><p>Every piece is unique and handmade in London. I’ve had the pleasure of pursuing ceramics for a couple of years and feel it is time to start letting some of my growing collection go. Take a look around and pick what you like!</p>
+  <p lang="zh-Hant">每一件作品都獨一無二，在倫敦手工製作。這幾年很享受做陶的時光，作品也越積越多，覺得是時候讓其中一些找到新主人了。歡迎隨意逛逛，挑選你喜歡的！</p></div>
+  <div class="shop">
+    <form id="filters" aria-label="Filters"></form>
+    <div><div class="tools"><button id="open-filters" aria-expanded="false" aria-controls="filters">Filter</button><span id="found" role="status"></span><button id="clear" hidden>Clear filters</button>
+      <label><span>Sort </span><select id="sort" aria-label="Sort"><option value="shop">Shop order</option><option value="low">Price, low to high</option><option value="high">Price, high to low</option><option value="name">Name</option></select></label></div>
+      <ul id="cards"></ul>
+      <p id="empty" hidden>Nothing matches all of those. <button class="plain" id="clear2">Clear filters</button></p></div>
+  </div>
+</section>
+</main>
+
+<style>
+.under{background:var(--below);color:var(--on);padding:0 max(5vw,20px) 40px}
+.under{--gap:6.4vw}body[data-room=table] .under,body[data-room=all] .under{padding-top:var(--gap);background-image:linear-gradient(#0b1a1773,#0b1a1700 32px);background-repeat:no-repeat}
+@media(max-width:640px){.under{--gap:48px}body .under{padding-top:var(--gap);background-image:linear-gradient(#0b1a1773,#0b1a1700 32px);background-repeat:no-repeat}}
+.under>div{max-width:1180px;margin:auto}
+.under>.two{max-width:none;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);align-items:center;margin:0 calc(-1*max(5vw,20px));padding-right:max(5vw,20px)}
+.under h2{font-size:clamp(38px,4.4vw,60px);margin-bottom:20px}
+.under p+p{margin-top:16px}
+.under p{max-width:56ch}
+.two img{width:100%;height:min(48vw,720px);object-fit:cover;object-position:50% 45%}
+.under>.name{max-width:1000px;margin:clamp(56px,8vw,112px) auto 0;text-align:center}
+.sum{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;justify-items:center;font-size:clamp(76px,17vw,216px);line-height:1.1}
+.sum i{font:400 .3em Cormorant,serif;opacity:.7}.sum img{width:1.3em;height:auto;max-width:88%}
+.sum small{font-size:clamp(17px,1.7vw,24px);line-height:1.4;grid-row:2;grid-column:1}.sum .c3{grid-column:3}.sum .c5{grid-column:5}
+.name figcaption{margin-top:24px}.name [lang=en]{font-family:Marcellus,Optima,serif}.under .name p{max-width:none;margin-top:4px;text-wrap:balance}
+.stock{margin-top:32px}.under .line{border-color:currentColor}.under .line:hover{background:var(--on);color:var(--below)}
+footer{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between;margin-top:64px!important}
+footer nav{display:flex;flex-wrap:wrap;gap:0 26px}footer a{color:inherit;line-height:44px;text-underline-offset:4px}footer img{width:96px}footer p{font-size:15px;opacity:.85}
+@media(max-width:760px){.under>.two{grid-template-columns:minmax(0,1fr);padding:0;gap:32px}.two img{height:auto;aspect-ratio:1}.two>div{padding:0 20px}}
+</style>
+<section class="under"><div class="two">
+  <img src="img/seal.webp" alt="Underside of a turquoise mug with the seal 柏 and the number 2 pressed into the clay" loading="lazy">
+  <div><h2>Turn it over</h2>
+  <p>Under some of the pieces you’ll see the character “柏”. This is my Mandarin surname. It stands for cypress, and also happens to be my ceramics stamp! (The number 2 is my shelf number in the studio.)</p>
+  <p lang="zh-Hant">有些作品的底部會看到「柏」字，這是我的中文姓氏，指的是柏樹，剛好也是我的陶藝印章！（數字 2 是我在工作室的層架編號。）</p>
+  <p>You can turn most of the pieces here over too. Pick one up and choose “Turn it over”.</p>
+  <div class="stock"><button class="line" id="see-all">See everything in a grid</button></div></div>
+</div>
+<figure class="name" lang="zh-Hant"><div class="sum" role="img" aria-label="木, wood, plus 白, white, makes 柏, cypress">
+  <span>木</span><i>+</i><span>白</span><i>=</i><img src="logo-light.webp" alt="" width="700" height="636">
+  <small lang="en">wood</small><small lang="en" class="c3">white</small><small lang="en" class="c5">cypress</small></div>
+  <figcaption><p lang="en">My surname is a combination of the characters for wood and white in Mandarin. Together they become the character for the cypress tree.</p><p>我的姓氏由「木」和「白」兩個字組成，合起來就是柏樹的「柏」。</p></figcaption></figure>
+{{footer}}
+</section>
+
+<style>
+dialog{border:0;padding:0;color:var(--ink);background:var(--paper);overscroll-behavior:contain}
+dialog::backdrop{background:#0b1a17b8}
+.x{position:absolute;right:12px;top:12px;z-index:2;width:44px;height:44px;border-radius:50%;background:var(--paper);font-size:24px;line-height:1}
+#look{width:min(980px,94vw);max-height:94dvh;border-radius:12px;overflow:auto}
+.pick{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.stage{background:#c9c8ba;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#spin{width:min(100%,54dvh);aspect-ratio:1;cursor:grab;touch-action:pan-y;border-radius:12px}
+#spin:active{cursor:grabbing}#spin canvas{display:block;width:100%;height:100%}#spin.still canvas{display:none}
+.stage p{font-size:15px}
+.facts{padding:clamp(22px,3.4vw,44px);display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.facts h2{font-size:clamp(34px,3.8vw,50px);padding-right:36px}
+.facts .price{font-size:32px}.facts dl{margin-bottom:8px}
+dl{margin:0;width:100%}dl div{display:flex;gap:16px;padding:8px 0;border-top:1px solid var(--line)}dt{flex:0 0 92px;opacity:.75}dd{margin:0}
+.line{min-height:48px;padding:0 24px;border:1px solid var(--ink);border-radius:8px;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.line:hover{background:var(--ink);color:var(--paper)}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.step a{color:inherit;line-height:44px;text-underline-offset:4px}.step{margin-top:auto;display:flex;flex-wrap:wrap;gap:18px}.step button{min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px}
+#basket{margin:0 0 0 auto;width:min(420px,100vw);height:100dvh;max-height:none;padding:28px 24px;}
+#basket[open]{display:flex;flex-direction:column;gap:16px}
+#items{list-style:none;flex:1;overflow:auto}
+#items li{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+#items i{width:76px;aspect-ratio:1;background-size:500% 500%}
+#items button{min-height:44px;padding:0 4px;text-decoration:underline;font-size:15px}
+#items b{display:block}#order{display:grid;place-items:center;text-decoration:none}#order[hidden]{display:none}
+.small{font-size:15px;margin-top:4px}.small a{color:inherit}#note{background:#f3d9d2;border-radius:12px;padding:12px 14px}#info h1{font-size:clamp(34px,5vw,48px);margin-bottom:.4em}#info h2{font-size:26px;margin:1.1em 0 .25em}#info p,#info ul{margin-bottom:.8em}.fill{background:#f3e3a8;color:inherit;padding:0 .3em;border-radius:4px}#info{width:min(720px,94vw);max-height:90dvh;overflow:auto;border-radius:12px;padding:clamp(24px,5vw,52px)}
+.total{display:flex;justify-content:space-between;font-size:20px}
+@media(max-width:700px){#look{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:12px 12px 0 0}.pick{grid-template-columns:minmax(0,1fr)}#spin{width:min(76%,36dvh)}.facts{gap:12px}dl div{padding:6px 0}}
+.still{background-position:center!important;background-size:contain!important;background-repeat:no-repeat;cursor:default!important}
+</style>
+<dialog id="look" aria-labelledby="nm"><button class="x" data-close aria-label="Put it back">×</button><div class="pick">
+  <div class="stage"><div id="spin" tabindex="0" role="img"><canvas width="900" height="900"></canvas></div><p id="hint">Drag to turn it round</p></div>
+  <div class="facts"><h2 id="nm"></h2><p class="price fig" id="pr"></p>
+    <dl><div><dt>Glaze</dt><dd id="gz"></dd></div><div><dt>Size</dt><dd id="sz"></dd></div><div id="holdrow"><dt>Holds</dt><dd id="hd"></dd></div><div id="norow"><dt>Number</dt><dd id="no"></dd></div></dl>
+    <p id="mto" hidden>Made to order, about {{weeks}} weeks.</p>
+    <div class="row"><button class="solid" id="add"></button><button class="line" id="flip"></button></div>
+    <p class="small">{{rendernote}}</p>
+    <div class="step"><button id="prev">Previous piece</button><button id="next">Next piece</button><a id="own" {{ownhide}}>Page to share</a></div></div>
+</div></dialog>
+<dialog id="basket" aria-labelledby="bh"><button class="x" data-close aria-label="Close basket">×</button><h2 id="bh">Basket</h2><ul id="items"></ul>
+<p id="note" role="alert" hidden></p><div class="due"><p class="total"><span>Total with UK delivery</span><b id="sum" class="fig"></b></p><p class="small" id="how"></p><p class="small"><a href="delivery.html" data-page>Delivery and returns</a></p></div><a class="solid" id="order" hidden>Email your order</a><button class="line" id="copy" hidden>Copy your order</button><button class="solid" id="pay">Pay securely</button></dialog>
+<dialog id="info" aria-label="Information"><button class="x" data-close aria-label="Close">×</button><article></article></dialog>
+
+<script src="pieces.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), by=Object.fromEntries(PIECES.map(p=>[p.id,p]));
+let left={}, open=SHOP.preview?null:undefined;
+const phone=matchMedia('(max-width:640px)');
+let room='shelf', cur=null, frame=0, over=false, bag=[];
+try{bag=(JSON.parse(localStorage.getItem('bag'))||[]).filter(i=>by[i])}catch{}
+const money=n=>'£'+(n%1?n.toFixed(2):n), sold=p=>p.made!==null&&(left[p.id]??p.made)<1;
+
+// put a hotspot over every piece in both rooms
+function place(){
+  for(const r of ['shelf','table']){
+    const key=r+(phone.matches?'-tall':''), box=r==='table'?$('.spread'):$('.case');
+    box.querySelectorAll('.pc,.tag,.steam').forEach(e=>e.remove());
+    const tag=document.createElement('div');tag.className='tag';tag.hidden=true;
+    for(const p of PIECES.filter(p=>p.room===r&&ROOMS[key].at[p.id])){
+      const [x,y,w,h]=ROOMS[key].at[p.id], b=document.createElement('button');
+      b.className=sold(p)?'pc gone':'pc';b.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%`;
+      b.setAttribute('aria-label',`${p.name}, ${sold(p)?'sold':money(p.price)}`);
+      b.innerHTML=`<img src="img/${key}-${p.id}.webp" alt="" draggable="false">`;
+      const on=()=>{b.classList.add('on');box.closest('.room').classList.add('lit');
+        tag.innerHTML=`<b>${p.name}</b><span class="fig ${sold(p)?'sold':''}">${sold(p)?'Sold':money(p.price)}</span>`;
+        tag.hidden=false;tag.style.left=Math.min(92,Math.max(8,x+w/2))+'%';
+        const low=y+h<88;tag.style.top=low?`calc(${y+h}% + 12px)`:'auto';tag.style.bottom=low?'auto':`calc(${100-y}% + 14px)`};
+      const off=()=>{b.classList.remove('on');tag.hidden=true;box.closest('.room').classList.remove('lit')};
+      b.onpointerenter=e=>e.pointerType==='mouse'&&on();b.onpointerleave=off;b.onfocus=()=>b.matches(':focus-visible')&&on();b.onblur=off;
+      b.onclick=()=>{off();look(p.id)};box.append(b);
+    }
+    const at=ROOMS[key].steam;if(at){const s=new Image;s.className='steam';s.alt='';s.src=matchMedia('(prefers-reduced-motion:reduce)').matches?'img/steam-still.webp':'img/steam.webp';s.style.left=at[0]+'%';s.style.bottom=100-at[1]+'%';box.append(s)}
+    box.append(tag);
+  }
+}
+function go(r,top=true){
+  room=r;for(const k of ['shelf','table','all']){$('#'+k).hidden=k!==r;$('#to-'+k).setAttribute('aria-pressed',k===r)}
+  document.body.classList.toggle('grid',r==='all');document.body.dataset.room=r;$('.stock').hidden=r==='all';if(r==='all')shop();
+  if(top)scrollTo(0,0);
+}
+const home={shelf:'shelf',table:'table'};
+const route=()=>{const id=location.hash.slice(1);if(Object.hasOwn(by,id)){go(home[by[id].room]);look(id);return}
+  if($('#look').open)$('#look').close();go({'#table':'table','#all':'all'}[location.hash]||'shelf')};
+for(const k of ['shelf','table','all'])$('#to-'+k).onclick=()=>{if(location.hash!=='#'+k)location.hash=k;go(k)};
+addEventListener('hashchange',route);
+$('#see-all').onclick=()=>$('#to-all').click();
+
+// the grid: tick boxes in one group widen it, groups narrow each other
+const PRICES=[['Under £35',p=>p.price<35],['£35 to £50',p=>p.price>=35&&p.price<=50],['Over £50',p=>p.price>50]];
+const uniq=k=>[...new Set(PIECES.map(p=>p[k]))];
+const GROUPS=[['kind','Type',['Mugs','Cups','Bowls','Plates','Jugs & vases']],['pattern','Pattern',['Koi','Painted','Speckled','Plain glaze','Carved','Marbled']],['size','Size',['Small','Medium','Large']],['colour','Colour',uniq('colour')],['cost','Price',PRICES.map(x=>x[0])],['stock','Availability',['In stock']]].filter(([g])=>g!=='cost'||new Set(PIECES.filter(p=>p.price).map(p=>p.price)).size>1);
+const val=(p,g)=>g==='cost'?PRICES.find(x=>x[1](p))[0]:g==='stock'?(sold(p)?'':'In stock'):p[g];
+let F={on:{},sort:'shop'}, shown=[];
+const fits=(p,skip)=>GROUPS.every(([g])=>g===skip||!(F.on[g]||[]).length||F.on[g].includes(val(p,g)));
+$('#filters').innerHTML=GROUPS.map(([g,t,o])=>`<fieldset><legend>${t}</legend>${o.map((v,i)=>`<label><input type="checkbox" id="f-${g}-${i}" data-g="${g}" value="${v}">${v}<i></i></label>`).join('')}</fieldset>`).join('');
+// three pieces hang large among the rest
+const BIG=['navy-cup','koi-lily','bowl-cone'], known=p=>p.size!=='To be confirmed';
+const at=n=>`${n%9/8*100}% ${Math.floor(n/9)/8*100}%`;
+function shop(){
+  shown=PIECES.filter(p=>fits(p));
+  if(F.sort==='name')shown.sort((a,b)=>a.name.localeCompare(b.name));else if(F.sort!=='shop')shown.sort((a,b)=>(a.price-b.price)*(F.sort==='low'?1:-1));
+  shown.sort((a,b)=>sold(a)-sold(b));   // sold pieces go last
+  document.querySelectorAll('#filters input').forEach(e=>{const g=e.dataset.g,n=PIECES.filter(p=>fits(p,g)&&val(p,g)===e.value).length;e.checked=(F.on[g]||[]).includes(e.value);e.parentNode.lastChild.textContent=n;e.parentNode.classList.toggle('none',!n&&!e.checked)});
+  $('#cards').innerHTML=shown.map(p=>{const n=PIECES.indexOf(p)*2;return `<li${BIG.includes(p.id)?' class="big"':''}><button data-id="${p.id}"><span class="pic">${p.photos.length?`<img src="photos/${p.photos[0]}" alt="" loading="lazy">`:BIG.includes(p.id)?`<img src="img/big-${p.id}.webp" alt="">`:`<span class="over" style="background-position:${at(n)}"></span><span class="under" style="background-position:${at(n+1)}"></span>`}${sold(p)?'<em>Sold</em>':''}</span><span class="cap"><span>${p.name}</span><span class="fig">${sold(p)?"":money(p.price)}</span></span>${known(p)?`<span class="sub">${p.size}${p.holds?', holds '+p.holds.toLowerCase():''}</span>`:''}</button></li>`}).join('');
+  const k=Object.values(F.on).flat().length;$('#found').textContent=shown.length+(shown.length===1?' piece':' pieces');
+  $('#clear').hidden=!k;$('#empty').hidden=!!shown.length;$('#open-filters').textContent=k?`Filter (${k})`:'Filter';$('#sort').value=F.sort;
+}
+$('#filters').onsubmit=e=>e.preventDefault();
+$('#filters').onchange=e=>{const g=e.target.dataset.g,s=new Set(F.on[g]);e.target.checked?s.add(e.target.value):s.delete(e.target.value);F.on[g]=[...s];shop()};
+$('#sort').onchange=e=>{F.sort=e.target.value;shop()};
+$('#clear').onclick=$('#clear2').onclick=()=>{F.on={};shop()};
+$('#open-filters').onclick=()=>{const o=$('#filters').classList.toggle('open');$('#open-filters').setAttribute('aria-expanded',o)};
+$('#cards').onclick=e=>{const b=e.target.closest('[data-id]');b&&look(b.dataset.id)};
+addEventListener('claude:export',e=>e.detail.setRows('#cards',PIECES.map(p=>({Piece:p.name,Type:p.kind,Pattern:p.pattern,Colour:p.colour,Size:p.size,Price:sold(p)?'Sold':money(p.price)}))));
+window.claude?.hot?.snapshot?.(()=>F);window.claude?.hot?.ready?.(d=>{if(d?.on){F=d;shop()}});
+
+// pick a piece up
+const spun=id=>SPUN.includes(id)&&!by[id].photos.length;
+function pic(el,id){if(by[id].photos.length){el.classList.add('still');el.style.backgroundImage=`url(photos/${by[id].photos[0]})`;return}el.classList.toggle('still',!spun(id));el.style.backgroundImage=`url(img/${spun(id)?'spin-'+id+'.webp':'piece-'+id+'.jpg'})`}
+// frames: a light 5x5 sheet first, then sharp sheets of six (2x3) and the underside, drawn as each one arrives
+const view=$('#spin canvas'), ink=view.getContext('2d'), HD=900;let sheets={};
+const pull=(key,src)=>{const i=new Image,mine=sheets;i.src=src;return i.decode().then(()=>{mine[key]=i;if(mine===sheets)draw()},()=>{})};
+// hd-<id>.webp is several WebP sheets one after another; each one starts with its own length
+async function load(id){
+  sheets={};ink.clearRect(0,0,HD,HD);if(!spun(id))return;
+  const mine=sheets;pull('low',`img/spin-${id}.webp`);
+  try{
+    const r=await fetch(`img/hd-${id}.webp`);if(!r.ok)return;
+    const read=r.body.getReader();let buf=new Uint8Array(0),n=0;
+    for(;;){
+      const {done,value}=await read.read();if(mine!==sheets){read.cancel();return}
+      if(value){const b=new Uint8Array(buf.length+value.length);b.set(buf);b.set(value,buf.length);buf=b}
+      for(;buf.length>8;){
+        const size=8+new DataView(buf.buffer,buf.byteOffset).getUint32(4,true);if(buf.length<size)break;
+        const k=n<4?n:'b';n++;
+        createImageBitmap(new Blob([buf.slice(0,size)],{type:'image/webp'})).then(i=>{mine[k]=i;if(mine===sheets)draw()},()=>{});buf=buf.slice(size);
+      }
+      if(done)return;
+    }
+  }catch{}
+}
+function draw(){
+  if(!cur||!spun(cur.id))return;
+  const n=over?24:((Math.round(frame)%24)+24)%24, i=sheets[over?'b':Math.floor(n/6)], low=sheets.low;if(!i&&!low)return;
+  ink.clearRect(0,0,HD,HD);
+  if(i)ink.drawImage(i,over?0:n%2*HD,over?0:Math.floor(n%6/2)*HD,HD,HD,0,0,HD,HD);
+  else{const c=low.naturalWidth/5;ink.imageSmoothingQuality='high';ink.drawImage(low,n%5*c,Math.floor(n/5)*c,c,c,0,0,HD,HD)}
+}
+let shownId=null;
+function look(id){
+  const p=cur=by[id];frame=0;over=false;
+  const box=$('#spin');box.style.backgroundImage='';box.classList.toggle('still',!spun(id));if(!spun(id))pic(box,id);
+  if(shownId!==id){shownId=id;load(id)}
+  $('#spin').setAttribute('aria-label',p.name+(spun(id)?'. Use the left and right arrow keys to turn it.':''));
+  $('#nm').textContent=p.name;$('#pr').textContent=sold(p)?'Sold':money(p.price);$('#pr').className='price fig'+(sold(p)?' sold':'');
+  $('#gz').textContent=p.glz;$('#sz').textContent=p.size;$('#hd').textContent=p.holds||'';$('#holdrow').hidden=!p.holds;$('#no').textContent=p.no;$('#norow').hidden=!p.no;$('#mto').hidden=p.made!==null;$('#own').href=SHOP.preview?'#'+id:'piece/'+id+'.html';
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+  state();if(!$('#look').open)$('#look').showModal();
+}
+function state(){
+  const p=cur,a=$('#add');a.disabled=sold(p);a.textContent=sold(p)?'Sold':bag.includes(p.id)?'See basket':'Add to basket';
+  $('#flip').textContent=over?'Stand it up':'Turn it over';$('#hint').textContent=over?'Underneath':spun(p.id)?'Drag to turn it round':'';$('#flip').hidden=!spun(p.id)||!p.base;draw();
+}
+$('#flip').onclick=()=>{over=!over;state()};
+$('#add').onclick=()=>{if(bag.includes(cur.id)){$('#look').close();basket()}else{say('');bag.push(cur.id);save();state()}};
+const step=d=>{const l=room==='all'&&shown.includes(cur)?shown:PIECES.filter(p=>p.room===cur.room);look(l[(l.indexOf(cur)+d+l.length)%l.length].id)};
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+const S=$('#spin');let from=null;
+S.onpointerdown=e=>{from=[e.clientX,frame];S.setPointerCapture(e.pointerId);if(over){over=false;state()}};
+S.onpointermove=e=>{if(from){frame=from[1]-(e.clientX-from[0])/14;draw()}};
+S.onpointerup=S.onpointercancel=()=>from=null;
+S.onkeydown=e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(d){e.preventDefault();over=false;frame+=d;state()}};
+
+// basket
+function save(){try{localStorage.setItem('bag',JSON.stringify(bag))}catch{}$('#count').textContent=bag.length||'';
+  $('#items').innerHTML=bag.map(i=>`<li><i data-pic="${i}"></i><span><b>${by[i].name}</b><span class="fig">${money(by[i].price)}</span></span><button data-out="${i}" aria-label="Remove ${by[i].name}">Remove</button></li>`).join('')||'<li style="display:block;border:0">Nothing here yet. Pick something up and add it.</li>';
+  document.querySelectorAll('[data-pic]').forEach(e=>pic(e,e.dataset.pic));
+  $('#sum').textContent=money(total());$('.due').hidden=!bag.length;payable()}
+const total=()=>bag.reduce((s,i)=>s+by[i].price,SHOP.delivery), transfer=SHOP.payment==='transfer';
+const order=()=>`Hi, I’d like to order:\n\n${bag.map(i=>`${by[i].name}, ${money(by[i].price)}`).join('\n')}\nUK delivery, ${money(SHOP.delivery)}\nTotal, ${money(total())}\n\nMy name:\nDelivery address:\n`;
+$('#how').textContent=transfer?`This emails me your order at ${SHOP.email}. I’ll reply to confirm it’s still available and send my bank details. You don’t pay anything now.`:'';
+$('#copy').onclick=async()=>{const t=`To: ${SHOP.email}\n\n${order()}`;try{await navigator.clipboard.writeText(t);$('#copy').textContent='Copied. Paste it into an email'}catch{say('Copying didn’t work here. Email me the names of the pieces instead.')}};
+function payable(){
+  $('#order').hidden=$('#copy').hidden=!transfer||!bag.length;$('#copy').textContent='Copy your order';
+  if(transfer){$('#pay').hidden=true;$('#order').href=`mailto:${SHOP.email}?subject=${encodeURIComponent('Order from '+SHOP.name)}&body=${encodeURIComponent(order().replace(/\n/g,'\r\n'))}`;return}
+  const b=$('#pay');b.hidden=!bag.length;b.disabled=!open;b.textContent=open===null?'Checkout is off in this preview':open===false?'Checkout opens soon':'Pay securely'}
+function say(t){$('#note').textContent=t;$('#note').hidden=!t}
+// take out anything that sold while it sat in the basket
+function drop(ids){const n=ids.filter(i=>bag.includes(i)).map(i=>by[i].name);bag=bag.filter(i=>!ids.includes(i));save();if(n.length)say(`${n.join(' and ')} ${n.length>1?'have':'has'} just been taken, so I removed ${n.length>1?'them':'it'} from your basket.`)}
+function basket(){if(!$('#basket').open)$('#basket').showModal()}
+const api=(p,body)=>fetch('api/'+p,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(async r=>({ok:r.ok,...await r.json()}));
+async function stock(){
+  try{const r=await api('stock');if(!r.ok)throw 0;open=r.open;left=r.left}catch{open=false}
+  const gone=bag.filter(i=>sold(by[i]));if(gone.length)drop(gone);payable();place();if(room==='all')shop();if($('#look').open&&cur)look(cur.id);
+}
+const pay=(v)=>{try{v===undefined?0:v===null?localStorage.removeItem('paying'):localStorage.setItem('paying',v);return localStorage.getItem('paying')}catch{return null}};
+$('#pay').onclick=async()=>{
+  const b=$('#pay');b.disabled=true;b.textContent='Opening payment page…';say('');
+  let r;try{r=await api('checkout',{pieces:bag})}catch{r={}}
+  if(r.url){pay(r.session);location.href=r.url;return}
+  if(r.error==='sold'){for(const i of r.pieces)left[i]=0;drop(r.pieces);place();if(room==='all')shop()}
+  else if(r.error==='busy')say('Someone else is buying one of these right now. Try again in a few seconds.');
+  else say('The payment page didn’t open. Nothing has been charged. Try again in a minute.');
+  payable();
+};
+async function back(){                      // returned from the payment page without paying
+  const s=pay();if(s){pay(null);try{await api('cancel',{session:s})}catch{}}
+  await stock();
+  if(new URLSearchParams(location.search).has('basket')){history.replaceState(null,'',location.pathname+location.hash);basket()}
+}
+addEventListener('pageshow',e=>{if(e.persisted&&!SHOP.preview&&!transfer)back()});
+// in the preview, information pages open in a panel
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-page]');if(!a||!SHOP.preview)return;e.preventDefault();
+  const d=new DOMParser().parseFromString(await(await fetch(a.getAttribute('href'))).text(),'text/html').querySelector('main');$('#info article').replaceChildren(...d.childNodes);for(const x of document.querySelectorAll('dialog[open]'))x.close();$('#info').showModal()});
+$('#open-basket').onclick=basket;
+$('#items').onclick=e=>{const b=e.target.closest('[data-out]');if(b){bag=bag.filter(i=>i!==b.dataset.out);save()}};
+$('#look').addEventListener('close',()=>{if(cur&&location.hash==='#'+cur.id)history.replaceState(null,'','#'+room)});
+for(const d of document.querySelectorAll('dialog'))d.onclick=e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()};
+
+addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>40),{passive:true});
+phone.addEventListener('change',place);
+bag=bag.filter(i=>!sold(by[i]));place();route();save();if(!SHOP.preview&&!transfer)back();
+}
+</script>
+</body></html>

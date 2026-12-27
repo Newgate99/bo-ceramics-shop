@@ -1,0 +1,25 @@
+{
+  "name": "柏 ceramics",
+  "tagline": "Handmade mugs, cups, bowls and plates",
+  "url": "",
+  "email": "h.bo.designstudios@gmail.com",
+  "legalName": "柏 ceramics",
+  "address": "London",
+  "instagram": "",
+  "payment": "transfer",
+  "currency": "gbp",
+  "madeToOrderWeeks": 6,
+  "delivery": [
+    {
+      "label": "UK delivery",
+      "price": 6.5,
+      "minDays": 3,
+      "maxDays": 5,
+      "countries": [
+        "GB"
+      ]
+    }
+  ],
+  "returnPostage": "buyer",
+  "renderNote": "These pictures are 3D renderings, and the real piece may look different 🙏"
+}

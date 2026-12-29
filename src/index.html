@@ -195,7 +195,7 @@ dialog::backdrop{background:#0b1a17b8}
 .facts{padding:clamp(22px,3.4vw,44px);display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 .facts h2{font-size:clamp(34px,3.8vw,50px);padding-right:36px}
 .facts .price{font-size:32px}.facts dl{margin-bottom:8px}
-dl{margin:0;width:100%}dl div{display:flex;gap:16px;padding:8px 0;border-top:1px solid var(--line)}dt{flex:0 0 92px;opacity:.75}dd{margin:0}
+dl{margin:0;width:100%}dl div{display:flex;gap:16px;padding:8px 0;border-top:1px solid var(--line)}dt{flex:0 0 100px;opacity:.75}dd{margin:0}
 .line{min-height:48px;padding:0 24px;border:1px solid var(--ink);border-radius:8px;transition:background-color .15s var(--ease),color .15s var(--ease)}
 .line:hover{background:var(--ink);color:var(--paper)}
 .row{display:flex;flex-wrap:wrap;gap:12px}
@@ -215,7 +215,7 @@ dl{margin:0;width:100%}dl div{display:flex;gap:16px;padding:8px 0;border-top:1px
 <dialog id="look" aria-labelledby="nm"><button class="x" data-close aria-label="Put it back">×</button><div class="pick">
   <div class="stage"><div id="spin" tabindex="0" role="img"><canvas width="900" height="900"></canvas></div><p id="hint">Drag to turn it round</p></div>
   <div class="facts"><h2 id="nm"></h2><p class="price fig" id="pr"></p>
-    <dl><div><dt>Glaze</dt><dd id="gz"></dd></div><div><dt>Size</dt><dd id="sz"></dd></div><div id="holdrow"><dt>Holds</dt><dd id="hd"></dd></div><div id="norow"><dt>Number</dt><dd id="no"></dd></div></dl>
+    <dl><div><dt>Glaze</dt><dd id="gz"></dd></div><div><dt>Size</dt><dd id="sz"></dd></div><div id="holdrow"><dt>Holds</dt><dd id="hd"></dd></div><div id="stamprow"><dt>Has stamp?</dt><dd id="st"></dd></div><div id="norow"><dt>Number</dt><dd id="no"></dd></div></dl>
     <p id="mto" hidden>Made to order, about {{weeks}} weeks.</p>
     <div class="row"><button class="solid" id="add"></button><button class="line" id="flip"></button></div>
     <p class="small">{{rendernote}}</p>
@@ -347,7 +347,7 @@ function look(id){
   if(shownId!==id){shownId=id;load(id)}
   $('#spin').setAttribute('aria-label',p.name+(spun(id)?'. Use the left and right arrow keys to turn it.':''));
   $('#nm').textContent=p.name;$('#pr').textContent=sold(p)?'Sold':money(p.price);$('#pr').className='price fig'+(sold(p)?' sold':'');
-  $('#gz').textContent=p.glz;$('#sz').textContent=p.size;$('#hd').textContent=p.holds||'';$('#holdrow').hidden=!p.holds;$('#no').textContent=p.no;$('#norow').hidden=!p.no;$('#mto').hidden=p.made!==null;$('#own').href=SHOP.preview?'#'+id:'piece/'+id+'.html';
+  $('#gz').textContent=p.glz;$('#sz').textContent=p.size;$('#hd').textContent=p.holds||'';$('#holdrow').hidden=!p.holds;$('#st').textContent=p.stamp||'';$('#stamprow').hidden=!p.stamp;$('#no').textContent=p.no;$('#norow').hidden=!p.no;$('#mto').hidden=p.made!==null;$('#own').href=SHOP.preview?'#'+id:'piece/'+id+'.html';
   if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
   state();if(!$('#look').open)$('#look').showModal();
 }

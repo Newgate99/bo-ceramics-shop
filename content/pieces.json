@@ -12,7 +12,8 @@
   "colour": "Yellow",
   "pattern": "Speckled",
   "photos": [],
-  "holds": "A cortado"
+  "holds": "A cortado",
+  "stamp": "Yes"
  },
  {
   "id": "celadon-mug",
@@ -28,7 +29,8 @@
   "pattern": "Plain glaze",
   "photos": [],
   "base": false,
-  "holds": "A flat white"
+  "holds": "A flat white",
+  "stamp": "Yes"
  },
  {
   "id": "cow-mug",
@@ -43,7 +45,8 @@
   "colour": "Black & white",
   "pattern": "Painted",
   "photos": [],
-  "holds": "A latte"
+  "holds": "A latte",
+  "stamp": "No"
  },
  {
   "id": "navy-band",
@@ -58,7 +61,8 @@
   "colour": "White & blue",
   "pattern": "Painted",
   "photos": [],
-  "holds": "A flat white"
+  "holds": "A flat white",
+  "stamp": "Yes"
  },
  {
   "id": "olive-mug",
@@ -89,7 +93,8 @@
   "colour": "White & blue",
   "pattern": "Speckled",
   "photos": [],
-  "holds": "A latte"
+  "holds": "A latte",
+  "stamp": "No"
  },
  {
   "id": "yellow-splatter",
@@ -120,7 +125,8 @@
   "colour": "White & blue",
   "pattern": "Speckled",
   "photos": [],
-  "holds": "A cortado"
+  "holds": "A cortado",
+  "stamp": "Yes"
  },
  {
   "id": "carved-cup",
@@ -135,7 +141,8 @@
   "colour": "Brown",
   "pattern": "Carved",
   "photos": [],
-  "holds": "A flat white"
+  "holds": "A flat white",
+  "stamp": "Yes"
  },
  {
   "id": "stripe-vase",
@@ -149,7 +156,8 @@
   "kind": "Jugs & vases",
   "colour": "White & blue",
   "pattern": "Painted",
-  "photos": []
+  "photos": [],
+  "stamp": "No"
  },
  {
   "id": "speckle-cup",
@@ -163,7 +171,8 @@
   "kind": "Cups",
   "colour": "White & blue",
   "pattern": "Speckled",
-  "photos": []
+  "photos": [],
+  "stamp": "No"
  },
  {
   "id": "navy-handle",
@@ -178,7 +187,8 @@
   "colour": "White & blue",
   "pattern": "Plain glaze",
   "photos": [],
-  "holds": "A cortado"
+  "holds": "A cortado",
+  "stamp": "Yes"
  },
  {
   "id": "black-mug",
@@ -193,7 +203,8 @@
   "colour": "Black",
   "pattern": "Plain glaze",
   "photos": [],
-  "holds": "A flat white"
+  "holds": "A flat white",
+  "stamp": "No"
  },
  {
   "id": "drip-jug",
@@ -207,7 +218,8 @@
   "kind": "Jugs & vases",
   "colour": "Black",
   "pattern": "Painted",
-  "photos": []
+  "photos": [],
+  "stamp": "No"
  },
  {
   "id": "koi-serving",
@@ -221,7 +233,8 @@
   "kind": "Bowls",
   "colour": "White & red",
   "pattern": "Koi",
-  "photos": []
+  "photos": [],
+  "stamp": "Yes"
  },
  {
   "id": "koi-ring",
@@ -235,7 +248,8 @@
   "kind": "Plates",
   "colour": "White & red",
   "pattern": "Koi",
-  "photos": []
+  "photos": [],
+  "stamp": "No"
  },
  {
   "id": "koi-lily",
@@ -249,7 +263,8 @@
   "kind": "Plates",
   "colour": "White & red",
   "pattern": "Koi",
-  "photos": []
+  "photos": [],
+  "stamp": "Yes"
  },
  {
   "id": "marble-bowl",
@@ -263,7 +278,8 @@
   "kind": "Bowls",
   "colour": "Black & white",
   "pattern": "Marbled",
-  "photos": []
+  "photos": [],
+  "stamp": "Yes"
  },
  {
   "id": "koi-school",
@@ -277,7 +293,8 @@
   "kind": "Plates",
   "colour": "White & red",
   "pattern": "Koi",
-  "photos": []
+  "photos": [],
+  "stamp": "No"
  },
  {
   "id": "seed-plate",
@@ -306,7 +323,8 @@
   "kind": "Bowls",
   "colour": "White & blue",
   "pattern": "Speckled",
-  "photos": []
+  "photos": [],
+  "stamp": "Yes"
  },
  {
   "id": "koi-four",
@@ -320,7 +338,8 @@
   "kind": "Plates",
   "colour": "White & red",
   "pattern": "Koi",
-  "photos": []
+  "photos": [],
+  "stamp": "Yes"
  },
  {
   "id": "ribbon-bowl",
@@ -349,7 +368,8 @@
   "kind": "Bowls",
   "colour": "Green",
   "pattern": "Plain glaze",
-  "photos": []
+  "photos": [],
+  "stamp": "Yes"
  },
  {
   "id": "plate-splash",
@@ -363,7 +383,8 @@
   "kind": "Plates",
   "colour": "White & blue",
   "pattern": "Speckled",
-  "photos": []
+  "photos": [],
+  "stamp": "Yes"
  },
  {
   "id": "iron-bowl",
@@ -377,7 +398,8 @@
   "kind": "Bowls",
   "colour": "Brown",
   "pattern": "Plain glaze",
-  "photos": []
+  "photos": [],
+  "stamp": "Yes"
  },
  {
   "id": "koi-stray",
@@ -391,7 +413,8 @@
   "kind": "Plates",
   "colour": "White & red",
   "pattern": "Koi",
-  "photos": []
+  "photos": [],
+  "stamp": "No"
  },
  {
   "id": "bowl-cone",
@@ -405,7 +428,8 @@
   "kind": "Bowls",
   "colour": "White & blue",
   "pattern": "Speckled",
-  "photos": []
+  "photos": [],
+  "stamp": "No"
  },
  {
   "id": "navy-rim-bowl",
@@ -419,7 +443,8 @@
   "kind": "Bowls",
   "colour": "White & blue",
   "pattern": "Painted",
-  "photos": []
+  "photos": [],
+  "stamp": "Yes"
  },
  {
   "id": "plate-drift",
@@ -433,7 +458,8 @@
   "kind": "Plates",
   "colour": "White & blue",
   "pattern": "Speckled",
-  "photos": []
+  "photos": [],
+  "stamp": "Yes"
  },
  {
   "id": "seed-bowl",
@@ -462,7 +488,8 @@
   "kind": "Bowls",
   "colour": "Brown",
   "pattern": "Plain glaze",
-  "photos": []
+  "photos": [],
+  "stamp": "Yes"
  },
  {
   "id": "halo-bowl",
@@ -506,7 +533,8 @@
   "kind": "Bowls",
   "colour": "Brown",
   "pattern": "Plain glaze",
-  "photos": []
+  "photos": [],
+  "stamp": "No"
  },
  {
   "id": "rim-speckle-bowl",

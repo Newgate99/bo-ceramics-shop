@@ -114,15 +114,12 @@ input[type=checkbox]:checked{background:var(--ink) url("data:image/svg+xml,%3Csv
 select{font:inherit;color:inherit;min-height:44px;padding:0 12px;border:1px solid var(--ink);border-radius:8px;background:none}
 #open-filters{display:none}
 #clear,.plain{text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0}
-#cards{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:32px 24px;grid-auto-flow:dense}
+#cards{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:32px 24px}
 #cards button{display:flex;flex-direction:column;width:100%;height:100%;padding:0;text-align:left}
-#cards .big{grid-column:span 2;grid-row:span 2}#cards .big .pic{flex:1;aspect-ratio:auto}#cards .big .pic img{position:absolute;inset:0;object-fit:contain}
 @media(hover:hover){#cards .pic{transition:transform .3s var(--ease)}#cards button:hover .pic{transform:translateY(-4px)}}
 .pic{display:block;position:relative;aspect-ratio:1}
 .pic img{width:100%;height:100%;object-fit:cover}
-.pic span{position:absolute;inset:0;background:url(img/thumbs.webp) 0 0/900% 900%;transition:opacity .2s}
-.pic .under{opacity:0}
-@media(hover:hover){#cards button:hover .under{opacity:1}#cards button:hover .over{opacity:0}}
+.pic span{position:absolute;inset:0;background:url(img/grid.webp) 0 0/700% 600%}
 .pic em{position:absolute;left:12px;top:10px;font-style:normal;font-size:15px;background:var(--koi);color:#fff;border-radius:4px;padding:4px 8px;line-height:1}
 .cap{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:8px;width:100%}
 .sub{display:block;font-size:15px;opacity:.8}
@@ -133,7 +130,7 @@ select{font:inherit;color:inherit;min-height:44px;padding:0 12px;border:1px soli
  #all .shop>div{display:contents}.tools{order:1;margin:0;gap:8px 12px}#filters{order:2}#cards,#empty{order:3}
  #filters{position:static;max-height:none;display:none;background:var(--paper);border-radius:12px;padding:16px}
  #filters.open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
- #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}#cards .big .pic{aspect-ratio:1}#cards .big{grid-row:auto}
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
 }
 @media(max-width:480px){.tools label span{display:none}select{max-width:142px;padding:0 6px}}
 </style>
@@ -291,14 +288,14 @@ let F={on:{},sort:'shop'}, shown=[];
 const fits=(p,skip)=>GROUPS.every(([g])=>g===skip||!(F.on[g]||[]).length||F.on[g].includes(val(p,g)));
 $('#filters').innerHTML=GROUPS.map(([g,t,o])=>`<fieldset><legend>${t}</legend>${o.map((v,i)=>`<label><input type="checkbox" id="f-${g}-${i}" data-g="${g}" value="${v}">${v}<i></i></label>`).join('')}</fieldset>`).join('');
 // three pieces hang large among the rest
-const BIG=['navy-cup','koi-lily','bowl-cone'], known=p=>p.size!=='To be confirmed';
-const at=n=>`${n%9/8*100}% ${Math.floor(n/9)/8*100}%`;
+const known=p=>p.size!=='To be confirmed';
+const at=n=>`${n%7/6*100}% ${Math.floor(n/7)/5*100}%`;
 function shop(){
   shown=PIECES.filter(p=>fits(p));
   if(F.sort==='name')shown.sort((a,b)=>a.name.localeCompare(b.name));else if(F.sort!=='shop')shown.sort((a,b)=>(a.price-b.price)*(F.sort==='low'?1:-1));
   shown.sort((a,b)=>sold(a)-sold(b));   // sold pieces go last
   document.querySelectorAll('#filters input').forEach(e=>{const g=e.dataset.g,n=PIECES.filter(p=>fits(p,g)&&val(p,g)===e.value).length;e.checked=(F.on[g]||[]).includes(e.value);e.parentNode.lastChild.textContent=n;e.parentNode.classList.toggle('none',!n&&!e.checked)});
-  $('#cards').innerHTML=shown.map(p=>{const n=PIECES.indexOf(p)*2;return `<li${BIG.includes(p.id)?' class="big"':''}><button data-id="${p.id}"><span class="pic">${p.photos.length?`<img src="photos/${p.photos[0]}" alt="" loading="lazy">`:BIG.includes(p.id)?`<img src="img/big-${p.id}.webp" alt="">`:`<span class="over" style="background-position:${at(n)}"></span><span class="under" style="background-position:${at(n+1)}"></span>`}${sold(p)?'<em>Sold</em>':''}</span><span class="cap"><span>${p.name}</span><span class="fig">${sold(p)?"":money(p.price)}</span></span>${known(p)?`<span class="sub">${p.size}${p.holds?', holds '+p.holds.toLowerCase():''}</span>`:''}</button></li>`}).join('');
+  $('#cards').innerHTML=shown.map(p=>{const n=PIECES.indexOf(p);return `<li><button data-id="${p.id}"><span class="pic">${p.photos.length?`<img src="photos/${p.photos[0]}" alt="" loading="lazy">`:`<span style="background-position:${at(n)}"></span>`}${sold(p)?'<em>Sold</em>':''}</span><span class="cap"><span>${p.name}</span><span class="fig">${sold(p)?"":money(p.price)}</span></span>${known(p)?`<span class="sub">${p.size}${p.holds?', holds '+p.holds.toLowerCase():''}</span>`:''}</button></li>`}).join('');
   const k=Object.values(F.on).flat().length;$('#found').textContent=shown.length+(shown.length===1?' piece':' pieces');
   $('#clear').hidden=!k;$('#empty').hidden=!!shown.length;$('#open-filters').textContent=k?`Filter (${k})`:'Filter';$('#sort').value=F.sort;
 }

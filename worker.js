@@ -26,22 +26,22 @@ export async function stock(env, now = Date.now()) {
 }
 
 const line = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, max) : '';
-const block = (v, max) => typeof v === 'string' ? v.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, ' ').trim().slice(0, max) : '';
+const post = v => { const m = line(v, 20).toUpperCase().replace(/[^A-Z0-9]/g, '').match(/^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})$/); return m ? m[1] + ' ' + m[2] : ''; };   // n11aa becomes N1 1AA
 
 export async function order(request, env) {
   const from = request.headers.get('origin');
   if (from && from !== new URL(request.url).origin) return json({ error: 'bad_request' }, 403);
   let b; try { const t = await request.text(); if (t.length > 8000) throw 0; b = JSON.parse(t); } catch { return json({ error: 'bad_request' }, 400); }
   if (b?.website) return json({ ok: true });                 // a hidden box only robots fill in
-  const ids = b?.pieces, name = line(b?.name, 100), email = line(b?.email, 200), address = block(b?.address, 500), phone = line(b?.phone, 40), ref = line(b?.ref, 40);
+  const ids = b?.pieces, name = line(b?.name, 100), email = line(b?.email, 200), street = line(b?.street, 150), city = line(b?.city, 80), postcode = post(b?.postcode), phone = line(b?.phone, 40), ref = line(b?.ref, 40);
   if (!Array.isArray(ids) || !ids.length || ids.length > MAX_ITEMS || new Set(ids).size !== ids.length || !ids.every(i => typeof i === 'string' && byId.get(i)?.price > 0)) return json({ error: 'bad_request' }, 400);
-  const missing = [['name', name], ['email', /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(email)], ['address', address.length > 7], ['ref', /^[A-Za-z0-9-]{8,40}$/.test(ref)]].filter(x => !x[1]).map(x => x[0]);
+  const missing = [['name', name], ['email', /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(email)], ['street', street.length > 2], ['city', city.length > 1], ['country', b?.country === 'United Kingdom'], ['postcode', postcode], ['ref', /^[A-Za-z0-9-]{8,40}$/.test(ref)]].filter(x => !x[1]).map(x => x[0]);
   if (missing.length) return json({ error: 'missing', fields: missing }, 400);
   if (!env.ORDERS_URL) return json({ error: 'closed' }, 503);
   if (env.LIMIT && !(await env.LIMIT.limit({ key: request.headers.get('cf-connecting-ip') || 'x' })).success) return json({ error: 'slow_down' }, 429);
   const items = ids.map(i => byId.get(i)), delivery = Math.min(...shop.delivery.map(d => d.price));
   try {
-    const r = await sheet(env, { ref, name, email, address, phone, delivery, items: items.map(p => ({ name: p.name, price: p.price })), total: items.reduce((s, p) => s + p.price, delivery) });
+    const r = await sheet(env, { ref, name, email, address: [street, city, b.country, postcode].join('\n'), phone, delivery, items: items.map(p => ({ name: p.name, price: p.price })), total: items.reduce((s, p) => s + p.price, delivery) });
     kept = null;
     if (r.error === 'sold') return json({ error: 'sold', pieces: items.filter(p => r.pieces.includes(p.name)).map(p => p.id) }, 409);
     return r.ok ? json({ ok: true }) : json({ error: 'failed' }, 502);

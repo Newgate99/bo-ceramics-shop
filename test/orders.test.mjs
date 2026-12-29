@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { book, serve } from './fake-sheet.mjs'; import { order, stock } from '../worker.js';
-const good = { name: 'Ada Lin', email: 'ada@example.com', address: '1 High Street\nLondon N1 1AA', phone: '+44 7700 900123', pieces: ['cow-mug'] };
+const good = { name: 'Ada Lin', email: 'ada@example.com', street: 'Flat 2, 1 High Street', city: 'London', country: 'United Kingdom', postcode: 'n11aa', phone: '+44 7700 900123', pieces: ['cow-mug'] };
 let n = 0; const send = (env, over = {}, head = {}) => order(new Request('https://x.test/api/order', { method: 'POST', headers: { origin: 'https://x.test', ...head }, body: JSON.stringify({ ref: 'test-ref-' + ++n, ...good, ...over }) }), env).then(async r => [r.status, await r.json()]);
 const setup = async t => { const b = book(), s = await serve(b); t.after(s.close); return [b, { ORDERS_URL: s.url }]; };
 const status = (b, name) => b.tabs.Pieces.rows.find(r => r[2] === name)[3];
@@ -9,7 +9,7 @@ test('an order marks the piece sold, is written down and emailed', async t => {
   const [b, env] = await setup(t); assert.deepEqual(await send(env), [200, { ok: true }]);
   assert.equal(status(b, 'Cow print mug'), 'Sold'); const row = b.tabs.Orders.rows[1];
   assert.equal(row[3], 19.5); assert.equal(row[4], 'Ada Lin'); assert.equal(row[6], '+44 7700 900123');
-  assert.equal(b.mail.length, 1); assert.equal(b.mail[0].to, 'h.bo.designstudios@gmail.com'); assert.equal(b.mail[0].replyTo, 'ada@example.com'); assert.match(b.mail[0].body, /Total, £19\.50/); assert.match(b.mail[0].body, /London N1 1AA/);
+  assert.equal(b.mail.length, 1); assert.equal(b.mail[0].to, 'h.bo.designstudios@gmail.com'); assert.equal(b.mail[0].replyTo, 'ada@example.com'); assert.match(b.mail[0].body, /Total, £19\.50/); assert.equal(row[7], 'Flat 2, 1 High Street\nLondon\nUnited Kingdom\nN1 1AA'); assert.ok(b.mail[0].body.includes(row[7]));
   const s = await (await stock(env, Date.now() + 1e6)).json(); assert.equal(s.ready, true); assert.equal(s.left['cow-mug'], 0); assert.equal(s.left['navy-band'], 1);
 });
 test('the same piece cannot sell twice, and nothing else in that basket is taken', async t => {
@@ -22,9 +22,9 @@ test('twenty people at once: one gets it', async t => {
   assert.equal(b.tabs.Orders.rows.length, 2); assert.equal(b.mail.length, 1);
 });
 test('sending the same order twice counts once', async t => { const [b, env] = await setup(t); await send(env, { ref: 'same-ref-1' }); assert.equal((await send(env, { ref: 'same-ref-1' }))[0], 200); assert.equal(b.mail.length, 1); });
-test('phone is optional; name, email and address are not', async t => {
+test('phone is optional; everything else is needed, and the post code must be a UK one', async t => {
   const [, env] = await setup(t); assert.equal((await send(env, { phone: '' }))[0], 200);
-  for (const [k, v] of [['name', ' '], ['email', 'nope'], ['address', 'x']]) assert.deepEqual(await send(env, { pieces: ['navy-band'], [k]: v }), [400, { error: 'missing', fields: [k] }]);
+  for (const [k, v] of [['name', ' '], ['email', 'nope'], ['street', 'x'], ['city', ''], ['country', 'France'], ['postcode', '12345']]) assert.deepEqual(await send(env, { pieces: ['navy-band'], [k]: v }), [400, { error: 'missing', fields: [k] }]);
 });
 test('prices come from the shop, unknown pieces and other websites are refused', async t => {
   const [b, env] = await setup(t); assert.equal((await send(env, { pieces: ['nope'] }))[0], 400); assert.equal((await send(env, {}, { origin: 'https://evil.test' }))[0], 403);

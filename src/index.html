@@ -208,7 +208,7 @@ dl{margin:0;width:100%}dl div{display:flex;gap:16px;padding:8px 0;border-top:1px
 #items li{display:grid;grid-template-columns:76px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 #items i{width:76px;aspect-ratio:1;background-size:500% 500%}
 #items button{min-height:44px;padding:0 4px;text-decoration:underline;font-size:15px}
-#items b{display:block}#order{display:grid;gap:12px}#order[hidden]{display:none}#order label{display:grid;gap:4px;font-size:15px}#order input,#order textarea{font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid #7d877f;border-radius:8px;padding:10px 12px;width:100%;min-height:44px;resize:vertical}#order :is(input,textarea)[aria-invalid=true]{border-color:#b3261e;box-shadow:0 0 0 1px #b3261e}#order .trap{position:absolute;left:-9999px}#order .solid{margin-top:4px}#done h3{font-size:28px;margin-bottom:8px}#done{outline:0}#basket:has(#done:not([hidden])) :is(#items,#bh){display:none}#done h3{margin-top:4px}#basket[open]:has(#order:not([hidden])){overflow:auto}#basket:has(#order:not([hidden])) #items{flex:none;overflow:visible}
+#items b{display:block}#order{display:grid;gap:12px}#order[hidden]{display:none}#order label{display:grid;gap:4px;font-size:15px}.halves{display:grid;grid-template-columns:minmax(0,1fr) minmax(172px,1fr);gap:12px}#order .halves select{padding:10px 6px 10px 8px}#order input,#order select{font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid #7d877f;border-radius:8px;padding:10px 12px;width:100%;min-height:46px}#order [aria-invalid=true]{border-color:#b3261e;box-shadow:0 0 0 1px #b3261e}#order .trap{position:absolute;left:-9999px}#order .solid{margin-top:4px}#done h3{font-size:28px;margin-bottom:8px}#done{outline:0}#basket:has(#done:not([hidden])) :is(#items,#bh){display:none}#done h3{margin-top:4px}#basket[open]:has(#order:not([hidden])){overflow:auto}#basket:has(#order:not([hidden])) #items{flex:none;overflow:visible}
 .small{font-size:15px;margin-top:4px}.small a{color:inherit}#note{background:#f3d9d2;border-radius:12px;padding:12px 14px}#info h1{font-size:clamp(34px,5vw,48px);margin-bottom:.4em}#info h2{font-size:26px;margin:1.1em 0 .25em}#info p,#info ul{margin-bottom:.8em}.fill{background:#f3e3a8;color:inherit;padding:0 .3em;border-radius:4px}#info{width:min(720px,94vw);max-height:90dvh;overflow:auto;border-radius:12px;padding:clamp(24px,5vw,52px)}
 .total{display:flex;justify-content:space-between;font-size:20px}
 @media(max-width:700px){#look{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:12px 12px 0 0}.pick{grid-template-columns:minmax(0,1fr)}#spin{width:min(76%,36dvh)}.facts{gap:12px}dl div{padding:6px 0}}
@@ -227,7 +227,10 @@ dl{margin:0;width:100%}dl div{display:flex;gap:16px;padding:8px 0;border-top:1px
 <p id="note" role="alert" hidden></p><div class="due"><p class="total"><span>Total with UK delivery</span><b id="sum" class="fig"></b></p><p class="small" id="how"></p><p class="small"><a href="delivery.html" data-page>Delivery and returns</a></p></div><form id="order" hidden novalidate>
 <label>Name<input name="name" autocomplete="name" maxlength="100" required></label>
 <label>Email<input name="email" type="email" autocomplete="email" maxlength="200" required></label>
-<label>Delivery address<textarea name="address" autocomplete="street-address" rows="3" maxlength="500" required></textarea></label>
+<label>Street name and number<input name="street" autocomplete="address-line1" maxlength="150" required></label>
+<div class="halves"><label>City<input name="city" autocomplete="address-level2" maxlength="80" required></label>
+<label>Country<select name="country" autocomplete="country-name"><option>United Kingdom</option></select></label></div>
+<div class="halves"><label>Post code<input name="postcode" autocomplete="postal-code" autocapitalize="characters" maxlength="10" required></label><span></span></div>
 <label>Contact number (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
 <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
 <button class="solid" id="send">Send my order</button></form><div id="done" tabindex="-1" hidden><h3>Thank you!</h3><p>Your order is on its way to me. I’ll reach out shortly with further details.</p></div><button class="solid" id="pay">Pay securely</button></dialog>
@@ -371,14 +374,16 @@ function save(){try{localStorage.setItem('bag',JSON.stringify(bag))}catch{}$('#c
   $('#sum').textContent=money(total());$('.due').hidden=!bag.length;payable()}
 const total=()=>bag.reduce((s,i)=>s+by[i].price,SHOP.delivery), transfer=SHOP.payment==='transfer';
 const form=$('#order');let ref=null;
-const letter=v=>`mailto:${SHOP.email}?subject=${encodeURIComponent('Order from '+v.name)}&body=${encodeURIComponent(`Hi, I’d like to order:\n\n${bag.map(i=>`${by[i].name}, ${money(by[i].price)}`).join('\n')}\nUK delivery, ${money(SHOP.delivery)}\nTotal, ${money(total())}\n\nName: ${v.name}\nEmail: ${v.email}\nPhone: ${v.phone||'not given'}\nDelivery address:\n${v.address}\n`.replace(/\n/g,'\r\n'))}`;
+// UK post codes, tidied to capitals with one space: n11aa becomes N1 1AA
+const post=t=>{const m=t.toUpperCase().replace(/[^A-Z0-9]/g,'').match(/^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})$/);return m?m[1]+' '+m[2]:''};
+const letter=v=>`mailto:${SHOP.email}?subject=${encodeURIComponent('Order from '+v.name)}&body=${encodeURIComponent(`Hi, I’d like to order:\n\n${bag.map(i=>`${by[i].name}, ${money(by[i].price)}`).join('\n')}\nUK delivery, ${money(SHOP.delivery)}\nTotal, ${money(total())}\n\nName: ${v.name}\nEmail: ${v.email}\nPhone: ${v.phone||'not given'}\nDelivery address:\n${[v.street,v.city,v.country,v.postcode].join('\n')}\n`.replace(/\n/g,'\r\n'))}`;
 form.oninput=e=>{e.target.removeAttribute('aria-invalid');ref=null};
 form.onsubmit=async e=>{
   e.preventDefault();const v=Object.fromEntries(new FormData(form)),b=$('#send');for(const k in v)v[k]=v[k].trim();
-  const bad={name:!v.name,email:!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(v.email),address:v.address.length<8};
+  const bad={name:!v.name,email:!/^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/.test(v.email),street:v.street.length<3,city:v.city.length<2,postcode:!(v.postcode=post(v.postcode))};
   for(const k in bad)bad[k]?form.elements[k].setAttribute('aria-invalid','true'):form.elements[k].removeAttribute('aria-invalid');
   const first=Object.keys(bad).find(k=>bad[k]);
-  if(first){say({name:'Please add your name.',email:'Please check your email address, so I can reply to you.',address:'Please add your full delivery address.'}[first]);form.elements[first].focus();return}
+  if(first){say({name:'Please add your name.',email:'Please check your email address, so I can reply to you.',street:'Please add your street name and number.',city:'Please add your city.',postcode:'Please check your post code. It should look like N1 1AA.'}[first]);form.elements[first].focus();return}
   if(SHOP.preview){say('Orders are off in this preview.');return}
   say('');b.disabled=true;b.textContent='Sending your order…';ref??=crypto.randomUUID();
   let r;try{r=await api('order',{...v,pieces:bag,ref})}catch{r={}}

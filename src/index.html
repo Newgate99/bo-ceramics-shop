@@ -58,6 +58,7 @@ body.grid .bar{background:var(--wall)}
 .pc.on img{opacity:1;transform:translateY(-3%) scale(1.07);filter:brightness(1.08) drop-shadow(0 12px 12px #0008)}
 .pc.gone.on img{transform:none;filter:grayscale(1) brightness(.82) contrast(.8)}
 .pc:focus-visible{outline-offset:8px}
+.mouse :focus-visible:not(input,select,textarea){outline:0}
 .steam{position:absolute;z-index:2;width:12%;height:auto;transform:translate(-50%,4%);pointer-events:none;transition:opacity .25s}.room.lit .steam{opacity:.35}#table .steam{width:9%;filter:drop-shadow(5px 3px 5px #3a2a1a66)}
 @media(max-width:640px){#shelf .steam{width:27%}#table .steam{width:18%}}
 .room.lit .shade{opacity:.46}
@@ -262,7 +263,7 @@ function place(){
         tag.hidden=false;tag.style.left=Math.min(92,Math.max(8,x+w/2))+'%';
         const low=y+h<88;tag.style.top=low?`calc(${y+h}% + 12px)`:'auto';tag.style.bottom=low?'auto':`calc(${100-y}% + 14px)`};
       const off=()=>{b.classList.remove('on');tag.hidden=true;box.closest('.room').classList.remove('lit')};
-      b.onpointerenter=e=>e.pointerType==='mouse'&&on();b.onpointerleave=off;b.onfocus=()=>b.matches(':focus-visible')&&on();b.onblur=off;
+      b.onpointerenter=e=>e.pointerType==='mouse'&&on();b.onpointerleave=off;b.onfocus=()=>!document.documentElement.classList.contains('mouse')&&b.matches(':focus-visible')&&on();b.onblur=off;
       b.onclick=()=>{off();look(p.id)};box.append(b);
     }
     const at=ROOMS[key].steam;if(at){const s=new Image;s.className='steam';s.alt='';s.src=matchMedia('(prefers-reduced-motion:reduce)').matches?'img/steam-still.webp':'img/steam.webp';s.style.left=at[0]+'%';s.style.bottom=100-at[1]+'%';box.append(s)}
@@ -429,6 +430,9 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-page
   const d=new DOMParser().parseFromString(await(await fetch(a.getAttribute('href'))).text(),'text/html').querySelector('main');$('#info article').replaceChildren(...d.childNodes);for(const x of document.querySelectorAll('dialog[open]'))x.close();$('#info').showModal()});
 $('#open-basket').onclick=basket;
 $('#items').onclick=e=>{const b=e.target.closest('[data-out]');if(b){bag=bag.filter(i=>i!==b.dataset.out);save()}};
+// The focus outline is only for people moving around with the keyboard, not after a click followed by Escape.
+addEventListener('pointerdown',()=>document.documentElement.classList.add('mouse'),true);
+addEventListener('keydown',e=>{if(/^(Tab|Arrow)/.test(e.key))document.documentElement.classList.remove('mouse')},true);
 $('#look').addEventListener('close',()=>{if(cur&&location.hash==='#'+cur.id)history.replaceState(null,'','#'+room)});
 for(const d of document.querySelectorAll('dialog'))d.onclick=e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()};
 

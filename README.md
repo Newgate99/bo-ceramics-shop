@@ -66,6 +66,7 @@ Then set `url` in `content/shop.json` to your web address.
 `google/orders.gs` lives inside the "Ceramics catalogue" Google Sheet. The site (`worker.js`) asks it which pieces are still Available and sends it each order. It marks the pieces Sold, adds a row to the Orders tab and emails the order.
 
 - The script's web address is stored in Cloudflare as a secret called `ORDERS_URL`. Never put it in this repo.
+- Prices come from the `Price (£)` column. If one is blank, under £1, over £1,000 or not a number, the site uses `price` in `pieces.json`.
 - To put a piece back on sale, change its Status in the Sheet to Available. The site follows within a minute.
 - A piece's Name must be the same in the Sheet and in `content/pieces.json`.
 - Until `ORDERS_URL` is set, the site falls back to `made` in `pieces.json`, and orders open in the shopper's own email.

@@ -281,10 +281,10 @@ addEventListener('hashchange',route);
 $('#see-all').onclick=()=>$('#to-all').click();
 
 // the grid: tick boxes in one group widen it, groups narrow each other
-const PRICES=[['Under £35',p=>p.price<35],['£35 to £50',p=>p.price>=35&&p.price<=50],['Over £50',p=>p.price>50]];
+const PRICES=[['Under £15',p=>p.price<15],['£15 to £30',p=>p.price>=15&&p.price<=30],['Over £30',p=>p.price>30]];
 const uniq=k=>[...new Set(PIECES.map(p=>p[k]))];
-const GROUPS=[['kind','Type',['Mugs','Cups','Bowls','Plates','Jugs & vases']],['pattern','Pattern',['Koi','Painted','Speckled','Plain glaze','Carved','Marbled']],['size','Size',['Small','Medium','Large']],['colour','Colour',uniq('colour')],['cost','Price',PRICES.map(x=>x[0])],['stock','Availability',['In stock']]].filter(([g])=>g!=='cost'||new Set(PIECES.filter(p=>p.price).map(p=>p.price)).size>1);
-const val=(p,g)=>g==='cost'?PRICES.find(x=>x[1](p))[0]:g==='stock'?(sold(p)?'':'In stock'):p[g];
+const GROUPS=[['kind','Type',['Mugs','Cups','Bowls','Plates','Jugs & vases']],['pattern','Pattern',['Koi','Painted','Speckled','Plain glaze','Carved','Marbled']],['size','Size',['Small','Medium','Large']],['colour','Colour',uniq('colour')],['cost','Price',PRICES.map(x=>x[0])],['stock','Availability',['In stock']]];
+const val=(p,g)=>g==='cost'?(p.price?PRICES.find(x=>x[1](p))[0]:''):g==='stock'?(sold(p)?'':'In stock'):p[g];
 let F={on:{},sort:'shop'}, shown=[];
 const fits=(p,skip)=>GROUPS.every(([g])=>g===skip||!(F.on[g]||[]).length||F.on[g].includes(val(p,g)));
 $('#filters').innerHTML=GROUPS.map(([g,t,o])=>`<fieldset><legend>${t}</legend>${o.map((v,i)=>`<label><input type="checkbox" id="f-${g}-${i}" data-g="${g}" value="${v}">${v}<i></i></label>`).join('')}</fieldset>`).join('');
@@ -292,6 +292,8 @@ $('#filters').innerHTML=GROUPS.map(([g,t,o])=>`<fieldset><legend>${t}</legend>${
 const known=p=>p.size!=='To be confirmed';
 const at=n=>`${n%7/6*100}% ${Math.floor(n/7)/5*100}%`;
 function shop(){
+  // the Price filter only shows while prices span more than one band
+  const flat=new Set(PIECES.filter(p=>p.price).map(p=>val(p,'cost'))).size<2;$('#f-cost-0').closest('fieldset').hidden=flat;if(flat)delete F.on.cost;
   shown=PIECES.filter(p=>fits(p));
   if(F.sort==='name')shown.sort((a,b)=>a.name.localeCompare(b.name));else if(F.sort!=='shop')shown.sort((a,b)=>(a.price-b.price)*(F.sort==='low'?1:-1));
   shown.sort((a,b)=>sold(a)-sold(b));   // sold pieces go last
@@ -385,10 +387,11 @@ form.onsubmit=async e=>{
   if(first){say({name:'Please add your name.',email:'Please check your email address, so I can reply to you.',street:'Please add your street name and number.',city:'Please add your city.',postcode:'Please check your post code. It should look like N1 1AA.'}[first]);form.elements[first].focus();return}
   if(SHOP.preview){say('Orders are off in this preview.');return}
   say('');b.disabled=true;b.textContent='Sending your order…';ref??=crypto.randomUUID();
-  let r;try{r=await api('order',{...v,pieces:bag,ref})}catch{r={}}
+  let r;try{r=await api('order',{...v,pieces:bag,ref,total:Math.round(total()*100)/100})}catch{r={}}
   b.disabled=false;b.textContent='Send my order';
   if(r.ok){for(const i of bag)left[i]=Math.max(0,(left[i]??by[i].made??1)-1);bag=[];ref=null;form.reset();save();place();if(room==='all')shop();$('#items').innerHTML='';$('#done').hidden=false;$('#done').focus();return}
   if(r.error==='sold'){ref=null;for(const i of r.pieces)left[i]=0;drop(r.pieces);place();if(room==='all')shop();return}
+  if(r.error==='price'){ref=null;await stock();if(bag.length)say(`A price changed while you were shopping. Your total is now ${money(total())}. If that’s fine, send your order again.`);return}
   if(r.error==='slow_down'){say('That was a lot of tries at once. Wait a minute, then send it again.');return}
   say('Your order didn’t send from here. ');const a=document.createElement('a');a.href=letter(v);a.textContent='Send it from your own email instead';$('#note').append(a);
 };
@@ -404,7 +407,7 @@ $('#basket').addEventListener('close',()=>{$('#done').hidden=true;save()});
 function basket(){if(!$('#basket').open)$('#basket').showModal()}
 const api=(p,body)=>fetch('api/'+p,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'}).then(async r=>({ok:r.ok,...await r.json()}));
 async function stock(){
-  try{const r=await api('stock');if(!r.ok)throw 0;if(transfer){if(!r.ready)return;left=r.left}else{open=r.open;left=r.left}}catch{if(transfer)return;open=false}
+  try{const r=await api('stock');if(!r.ok)throw 0;if(transfer){if(!r.ready)return;left=r.left;for(const i in r.price)if(by[i])by[i].price=r.price[i];save()}else{open=r.open;left=r.left}}catch{if(transfer)return;open=false}
   const gone=bag.filter(i=>sold(by[i]));if(gone.length)drop(gone);payable();place();if(room==='all')shop();if($('#look').open&&cur)look(cur.id);
 }
 const pay=(v)=>{try{v===undefined?0:v===null?localStorage.removeItem('paying'):localStorage.setItem('paying',v);return localStorage.getItem('paying')}catch{return null}};

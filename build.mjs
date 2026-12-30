@@ -28,7 +28,7 @@ if (Object.values(rooms).some(r => r.render !== false)) todo.push('The shelf and
 if (pieces.some(p => !p.photos.length)) todo.push(`${pieces.filter(p => !p.photos.length).length} pieces have no real photo yet`);
 
 // ---- shared bits
-const deliveryline = 'Delivery from ' + gbp(Math.min(...shop.delivery.map(d => d.price))) + '.';
+const deliveryline = 'UK delivery ' + gbp(Math.min(...shop.delivery.map(d => d.price))) + '. International delivery is subject to separate pricing.';
 const legal = shop.legalName && shop.address ? `${esc(shop.legalName)}, ${esc(shop.address)}` : fill('Your trading name and address');
 const vars = {
   shop: esc(shop.name), rendernote: shop.renderNote, weeks: shop.madeToOrderWeeks, deliveryline, legal,

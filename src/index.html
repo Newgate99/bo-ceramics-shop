@@ -477,6 +477,7 @@ function tour(){
   }
 }
 const welcome=()=>{$('#tour').showModal();tour();seen(1)};
+let redo;addEventListener('resize',()=>{clearTimeout(redo);redo=setTimeout(()=>$('#tour').open&&tour(),150)});   // refit the two demos when the window changes
 for(const b of document.querySelectorAll('[data-tour]'))b.onclick=welcome;
 for(const b of document.querySelectorAll('[data-go]'))b.addEventListener('click',()=>{$('#tour').close();$('#to-'+b.dataset.go).click()});
 const greet=()=>{if(!seen()&&room!=='all'&&!document.querySelector('dialog[open]'))welcome()};

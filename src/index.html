@@ -235,7 +235,7 @@ dl{margin:0;width:100%}dl div{display:flex;gap:16px;padding:8px 0;border-top:1px
 <button class="solid" id="send">Send my order</button></form><div id="done" tabindex="-1" hidden><h3>Thank you!</h3><p>Your order is on its way to me. I’ll reach out shortly with further details.</p></div><button class="solid" id="pay">Pay securely</button></dialog>
 <style>
 #tour{width:min(860px,94vw);max-height:94dvh;overflow:auto;border-radius:12px;padding:clamp(24px,4vw,40px)}
-#tour h2{font-size:clamp(34px,4.6vw,52px);padding-right:44px;outline:0}#tour .hi p{margin-top:12px;max-width:44ch;font-size:clamp(17px,1.6vw,20px)}.hi{display:grid;grid-template-columns:clamp(112px,20vw,176px) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center}.me{display:block;overflow:hidden;border-radius:8px;aspect-ratio:1}.me img{width:100%;height:auto;transform:scale(1.75);transform-origin:47% 40%}
+#tour h2{font-size:clamp(34px,4.6vw,52px);padding-right:44px;outline:0}#tour>p{margin-top:12px;max-width:60ch;text-wrap:balance}
 .demos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
 .demo{display:block;padding:0;text-align:left}.demo>span{display:block;margin-top:8px}.demo:hover>span{text-decoration:underline;text-underline-offset:4px}
 .peek{position:relative;overflow:hidden;aspect-ratio:3/2;max-height:36dvh;width:100%;border-radius:8px;background:#8b7a63}
@@ -251,11 +251,11 @@ dl{margin:0;width:100%}dl div{display:flex;gap:16px;padding:8px 0;border-top:1px
 @keyframes dim2{0%,24%{opacity:0}34%,90%{opacity:1}100%{opacity:0}}
 @keyframes up{0%,24%{opacity:0;transform:none}34%,60%{opacity:1;transform:translateY(-3%) scale(1.07)}66%{opacity:1;transform:translateY(-2%) scale(1.03)}72%,90%{opacity:1;transform:translateY(-3%) scale(1.07)}100%{opacity:0;transform:none}}
 .how{min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px;margin-top:4px;font-size:16px}
-@media(max-width:640px){.demos{gap:12px;margin:16px 0}.hi{margin-top:28px}#tour h2{padding:0;font-size:29px}#tour .hi p{margin-top:8px}.peek{aspect-ratio:1}#tour .solid{width:100%}}
+@media(max-width:640px){.demos{gap:12px;margin:16px 0}.peek{aspect-ratio:1}#tour .solid{width:100%}}
 </style>
 <dialog id="tour" aria-labelledby="th"><button class="x" data-close aria-label="Close">×</button>
-<div class="hi"><span class="me"><img src="img/hugh.webp" alt="Me in the studio in a clay-splashed apron, holding up two small bowls" width="992" height="1240"></span><div><h2 id="th" tabindex="-1" autofocus>Hi, I’m Hugh!</h2>
-<p>I’ve been doing ceramics as a hobby for a while. Scroll through my shelf and table to see my pieces in detail!</p></div></div>
+<h2 id="th" tabindex="-1" autofocus>Hi, I’m Hugh!</h2>
+<p>I’ve been doing ceramics as a hobby for a while. Scroll through my shelf and table to see my pieces in detail!</p>
 <div class="demos"><button class="demo" data-go="shelf"><div class="peek"></div><span>Mugs and cups on the shelf</span></button><button class="demo" data-go="table"><div class="peek"></div><span>Plates and bowls on the table</span></button></div>
 <button class="solid" data-close>Start looking</button></dialog>
 <dialog id="info" aria-label="Information"><button class="x" data-close aria-label="Close">×</button><article></article></dialog>

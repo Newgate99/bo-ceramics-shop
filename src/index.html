@@ -84,7 +84,7 @@ body.grid .bar{background:var(--wall)}
 <main>
 <section id="shelf" class="room">
   <div class="say"><h1>Take a mug off the shelf</h1><p>Every piece is unique and handmade in London. I’ve had the pleasure of pursuing ceramics for a couple of years and feel it is time to start letting some of my growing collection go. Take a look around and pick what you like!</p>
-  <p lang="zh-Hant">每一件作品都獨一無二，在倫敦手工製作。這幾年很享受做陶的時光，作品也越積越多，覺得是時候讓其中一些找到新主人了。歡迎隨意逛逛，挑選你喜歡的！</p></div>
+  <p lang="zh-Hant">每一件作品都獨一無二，在倫敦手工製作。這幾年很享受做陶的時光，作品也越積越多，覺得是時候讓其中一些找到新主人了。歡迎隨意逛逛，挑選你喜歡的！</p><button class="how" data-tour>How to look around</button></div>
   <div class="case">
   <picture><source media="(max-width:640px)" srcset="img/shelf-tall.webp"><img src="img/shelf.webp" alt="My mugs, cups, a jug and a vase on a wooden wall shelf in morning light"></picture>
   <div class="shade"></div>
@@ -92,7 +92,7 @@ body.grid .bar{background:var(--wall)}
 </section>
 <section id="table" class="room" hidden>
   <div class="top"><h1>Take a look around and pick up a bowl!</h1><div class="hello"><p>Every piece is unique and handmade in London. I’ve had the pleasure of pursuing ceramics for a couple of years and feel it is time to start letting some of my growing collection go. Take a look around and pick what you like!</p>
-  <p lang="zh-Hant">每一件作品都獨一無二，在倫敦手工製作。這幾年很享受做陶的時光，作品也越積越多，覺得是時候讓其中一些找到新主人了。歡迎隨意逛逛，挑選你喜歡的！</p></div></div>
+  <p lang="zh-Hant">每一件作品都獨一無二，在倫敦手工製作。這幾年很享受做陶的時光，作品也越積越多，覺得是時候讓其中一些找到新主人了。歡迎隨意逛逛，挑選你喜歡的！</p></div><button class="how" data-tour>How to look around</button></div>
   <div class="spread" style="position:relative">
   <picture><source media="(max-width:640px)" srcset="img/table-tall.webp"><img src="img/table.webp" alt="Sunlit lunch table from above, with food served on handmade bowls and plates"></picture>
   <div class="shade"></div></div>
@@ -191,7 +191,7 @@ dialog::backdrop{background:#0b1a17b8}
 .stage{background:#c9c8ba;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 #spin{width:min(100%,54dvh);aspect-ratio:1;cursor:grab;touch-action:pan-y;border-radius:12px}
 #spin:active{cursor:grabbing}#spin canvas{display:block;width:100%;height:100%}#spin.still canvas{display:none}
-.stage p{font-size:15px}
+.stage #spin{margin:auto}.turn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px}.turn p{font-size:16px;line-height:1.3}.turn .line{background:var(--paper);white-space:nowrap}.turn .line:hover{background:var(--ink)}
 .facts{padding:clamp(22px,3.4vw,44px);display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 .facts h2{font-size:clamp(34px,3.8vw,50px);padding-right:36px}
 .facts .price{font-size:32px}.facts dl{margin-bottom:8px}
@@ -213,11 +213,11 @@ dl{margin:0;width:100%}dl div{display:flex;gap:16px;padding:8px 0;border-top:1px
 .still{background-position:center!important;background-size:contain!important;background-repeat:no-repeat;cursor:default!important}
 </style>
 <dialog id="look" aria-labelledby="nm"><button class="x" data-close aria-label="Put it back">×</button><div class="pick">
-  <div class="stage"><div id="spin" tabindex="0" role="img"><canvas width="900" height="900"></canvas></div><p id="hint">Drag to turn it round</p></div>
+  <div class="stage"><div id="spin" tabindex="0" role="img"><canvas width="900" height="900"></canvas></div><div class="turn"><p id="hint">Drag to turn it round</p><button class="line" id="flip"></button></div></div>
   <div class="facts"><h2 id="nm"></h2><p class="price fig" id="pr"></p>
     <dl><div><dt>Glaze</dt><dd id="gz"></dd></div><div><dt>Size</dt><dd id="sz"></dd></div><div id="holdrow"><dt>Holds</dt><dd id="hd"></dd></div><div id="stamprow"><dt>Has stamp?</dt><dd id="st"></dd></div><div id="norow"><dt>Number</dt><dd id="no"></dd></div></dl>
     <p id="mto" hidden>Made to order, about {{weeks}} weeks.</p>
-    <div class="row"><button class="solid" id="add"></button><button class="line" id="flip"></button></div>
+    <div class="row"><button class="solid" id="add"></button></div>
     <p class="small">{{rendernote}}</p>
     <div class="step"><button id="prev">Previous piece</button><button id="next">Next piece</button><a id="own" {{ownhide}}>Page to share</a></div></div>
 </div></dialog>
@@ -233,6 +233,31 @@ dl{margin:0;width:100%}dl div{display:flex;gap:16px;padding:8px 0;border-top:1px
 <label>Contact number (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
 <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
 <button class="solid" id="send">Send my order</button></form><div id="done" tabindex="-1" hidden><h3>Thank you!</h3><p>Your order is on its way to me. I’ll reach out shortly with further details.</p></div><button class="solid" id="pay">Pay securely</button></dialog>
+<style>
+#tour{width:min(860px,94vw);max-height:94dvh;overflow:auto;border-radius:12px;padding:clamp(24px,4vw,40px)}
+#tour h2{font-size:clamp(34px,4.6vw,52px);padding-right:44px;outline:0}#tour>p{margin-top:12px;max-width:60ch}
+.demos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+.demo{display:block;padding:0;text-align:left}.demo>span{display:block;margin-top:8px}.demo:hover>span{text-decoration:underline;text-underline-offset:4px}
+.peek{position:relative;overflow:hidden;aspect-ratio:4/3;border-radius:8px;background:#8b7a63}
+.peek *{pointer-events:none}.peek>img{position:absolute;max-width:none}
+.peek .dim{position:absolute;inset:0;background:#0b1a17;opacity:.46;animation:dim 5s var(--ease) 4}
+.peek .up{transform:translateY(-3%) scale(1.07);filter:brightness(1.08) drop-shadow(0 12px 12px #0008);animation:up 5s var(--ease) 4}
+.peek .tag{display:block;animation:dim2 5s var(--ease) 4;padding:6px 12px;font-size:16px}
+.peek svg,.peek .tap{position:absolute;z-index:5;animation:point 5s var(--ease) 4}
+.peek svg{width:30px;filter:drop-shadow(0 2px 3px #0006)}.peek .tap{width:44px;height:44px;margin:-22px;border-radius:50%;background:#f8f7f299;border:2px solid #f8f7f2}
+.demo:last-child .peek *{animation-delay:.9s;animation-fill-mode:backwards}
+@keyframes point{0%{transform:translate(110px,90px)}30%,60%{transform:none}66%{transform:scale(.8)}72%,90%{transform:none}100%{transform:translate(110px,90px)}}
+@keyframes dim{0%,24%{opacity:0}34%,90%{opacity:.46}100%{opacity:0}}
+@keyframes dim2{0%,24%{opacity:0}34%,90%{opacity:1}100%{opacity:0}}
+@keyframes up{0%,24%{opacity:0;transform:none}34%,60%{opacity:1;transform:translateY(-3%) scale(1.07)}66%{opacity:1;transform:translateY(-2%) scale(1.03)}72%,90%{opacity:1;transform:translateY(-3%) scale(1.07)}100%{opacity:0;transform:none}}
+.how{min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px;margin-top:4px;font-size:16px}
+@media(max-width:640px){.demos{gap:12px;margin:16px 0}.peek{aspect-ratio:1}#tour .solid{width:100%}}
+</style>
+<dialog id="tour" aria-labelledby="th"><button class="x" data-close aria-label="Close">×</button>
+<h2 id="th" tabindex="-1" autofocus>Go on, pick something up</h2>
+<p><span id="tv">Click</span> any piece on the shelf or the table to see it up close. Then drag to turn it round, or turn it over to look underneath.</p>
+<div class="demos"><button class="demo" data-go="shelf"><div class="peek"></div><span>Mugs and cups on the shelf</span></button><button class="demo" data-go="table"><div class="peek"></div><span>Plates and bowls on the table</span></button></div>
+<button class="solid" data-close>Start looking</button></dialog>
 <dialog id="info" aria-label="Information"><button class="x" data-close aria-label="Close">×</button><article></article></dialog>
 
 <script src="pieces.js"></script>
@@ -432,11 +457,30 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-page
 $('#open-basket').onclick=basket;
 $('#items').onclick=e=>{const b=e.target.closest('[data-out]');if(b){bag=bag.filter(i=>i!==b.dataset.out);save()}};
 // The focus outline is only for people moving around with the keyboard, not after a click followed by Escape.
+document.documentElement.classList.add('mouse');
 addEventListener('pointerdown',()=>document.documentElement.classList.add('mouse'),true);
 addEventListener('keydown',e=>{if(/^(Tab|Arrow)/.test(e.key))document.documentElement.classList.remove('mouse')},true);
 $('#look').addEventListener('close',()=>{if(cur&&location.hash==='#'+cur.id)history.replaceState(null,'','#'+room)});
 for(const d of document.querySelectorAll('dialog'))d.onclick=e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()};
 
+// the welcome box: once per visitor, and again from "How to look around"
+const seen=v=>{try{if(v)localStorage.setItem('toured','1');return localStorage.getItem('toured')}catch{return v}};
+function tour(){
+  const touch=matchMedia('(hover:none)').matches;$('#tv').textContent=touch?'Tap':'Click';
+  for(const [r,likes] of [['shelf',['cow-mug','navy-band','blue-splatter']],['table',['koi-lily','koi-four','plate-splash']]]){
+    const key=phone.matches?r+'-tall':r,spots=ROOMS[key].at,all=[...likes,...PIECES.filter(p=>p.room===r).map(p=>p.id)].filter(i=>spots[i]);
+    const p=by[all.find(i=>!sold(by[i]))||all[0]],[x,y,w,h]=spots[p.id],box=$(`[data-go=${r}] .peek`),W=box.clientWidth,H=box.clientHeight,pic=$(`#${r} picture img`),k=(pic.naturalHeight||pic.clientHeight)/(pic.naturalWidth||pic.clientWidth);
+    const sw=Math.max(W,H/k,Math.min(W*.4/(w/100),H*.5/(h/100*k))),sh=sw*k,clamp=(v,a)=>Math.min(0,Math.max(a,v));
+    const L=clamp(W/2-sw*(x+w/2)/100,W-sw),T=clamp(H*.43-sh*(y+h/2)/100,H-sh),px=(...a)=>a.map(v=>v.toFixed(1)+'px'),[l,t,a,c,d,e,f,g]=px(L,T,sw,sh,L+sw*x/100,T+sh*y/100,sw*w/100,sh*h/100);
+    const cx=L+sw*(x+w/2)/100,cy=T+sh*(y+h/2)/100,foot=Math.min(H-62,T+sh*(y+h)/100+10);
+    box.innerHTML=`<img src="${pic.currentSrc||pic.src}" alt="" style="left:${l};top:${t};width:${a};height:${c}"><div class="dim"></div><img class="up" src="img/${key}-${p.id}.webp" alt="" style="left:${d};top:${e};width:${f};height:${g}">`+(touch?`<div class="tap" style="left:${cx}px;top:${cy}px"></div>`:`<div class="tag" style="left:${cx}px;top:${foot}px"><b>${p.name}</b><span class="fig">${money(p.price)}</span></div><svg viewBox="0 0 24 30" style="left:${cx}px;top:${cy}px"><path d="M3 2v21l5.4-5 3.6 8.6 4-1.7-3.6-8.4H20z" fill="#fff" stroke="#16302c" stroke-width="1.6" stroke-linejoin="round"/></svg>`);
+  }
+}
+const welcome=()=>{$('#tour').showModal();tour();seen(1)};
+for(const b of document.querySelectorAll('[data-tour]'))b.onclick=welcome;
+for(const b of document.querySelectorAll('[data-go]'))b.addEventListener('click',()=>{$('#tour').close();$('#to-'+b.dataset.go).click()});
+const greet=()=>{if(!seen()&&room!=='all'&&!document.querySelector('dialog[open]'))welcome()};
+addEventListener('load',()=>setTimeout(greet,700));for(const r of ['shelf','table'])$('#to-'+r).addEventListener('click',()=>setTimeout(greet,300));
 addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>40),{passive:true});
 phone.addEventListener('change',place);
 bag=bag.filter(i=>!sold(by[i]));place();route();save();if(!SHOP.preview)transfer?stock():back();
